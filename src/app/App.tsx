@@ -15,6 +15,7 @@ import { SearchBar } from '../features/search/SearchBar';
 import { SearchPanel } from '../features/search/SearchPanel';
 import styles from './app.module.css';
 import { useApp, useT, type View } from './store';
+import { PermissionHelp } from './PermissionHelp';
 import { Toast } from './Toast';
 
 const previewDraft = new URLSearchParams(window.location.search).get('datos') === 'editor';
@@ -101,6 +102,7 @@ export function App() {
       {view === 'navigate' && indoor && <IndoorView />}
       {view === 'report' && <ReportView />}
       <Toast />
+      <PermissionHelp />
     </main>
   );
 }

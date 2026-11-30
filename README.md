@@ -73,6 +73,7 @@ Valores pensados para ajustarse después de probar en campus:
 | Lecturas seguidas fuera de ruta antes de recalcular | 3 | `src/features/navigation/navStore.ts` (`OFF_ROUTE_READINGS`) |
 | Precisión mínima del GPS para recalcular | 25 m | `src/features/navigation/navStore.ts` (`TRUSTED_ACCURACY_M`) |
 | Distancia al final para mostrar "Llegué" | 25 m | `src/features/navigation/navStore.ts` (`NEAR_END_M`) |
+| Distancia a la entrada para pasar solo a la guía interior (con GPS) | 15 m | `src/features/navigation/navStore.ts` (`AUTO_INDOOR_M`) |
 | Ángulo mínimo para anunciar un giro | 35° | `src/core/routing/instructions.ts` (`MIN_TURN_DEG`) |
 
 ## Despliegue

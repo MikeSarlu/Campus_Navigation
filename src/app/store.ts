@@ -6,6 +6,8 @@ import type { LocationFix, LocationStatus } from '../core/sensors/location';
 
 export type Orientation = 'north' | 'heading';
 export type View = 'home' | 'search' | 'detail' | 'navigate' | 'report';
+/** Ayuda para activar un permiso del navegador (se abre desde el aviso). */
+export type PermissionHelpKind = 'location' | 'compass';
 
 const LANG_KEY = 'campus.lang';
 
@@ -51,6 +53,8 @@ interface AppState {
   following: boolean;
   heading: number | null;
   toast: { message: MessageKey; id: number; params?: Record<string, string | number> } | null;
+  /** Ventana de ayuda de permisos abierta encima de cualquier vista (no interrumpe la navegación). */
+  permissionHelp: PermissionHelpKind | null;
   online: boolean;
   /** Cuándo se descargó la app para usarse sin conexión (ISO), si ya se hizo. */
   downloadedAt: string | null;
@@ -77,6 +81,7 @@ interface AppState {
   setOnline: (online: boolean) => void;
   setDownloadedAt: (downloadedAt: string) => void;
   hideToast: () => void;
+  setPermissionHelp: (kind: PermissionHelpKind | null) => void;
 }
 
 const DEPTH: Record<View, number> = { home: 0, search: 1, detail: 2, report: 2, navigate: 3 };
@@ -100,6 +105,7 @@ export const useApp = create<AppState>((set, get) => ({
   following: false,
   heading: null,
   toast: null,
+  permissionHelp: null,
   online: true,
   downloadedAt: null,
   reportCode: '',
@@ -163,6 +169,7 @@ export const useApp = create<AppState>((set, get) => ({
   setOnline: (online) => set({ online }),
   setDownloadedAt: (downloadedAt) => set({ downloadedAt }),
   hideToast: () => set({ toast: null }),
+  setPermissionHelp: (permissionHelp) => set({ permissionHelp, toast: null }),
 }));
 
 export function useT() {

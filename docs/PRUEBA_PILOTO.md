@@ -98,7 +98,7 @@ Decir:
 Anotar:
 - **Tarea 3:** si llegó a la puerta correcta, sí o no.
 - **Tarea 4:** el tiempo en segundos y si quedó dentro del límite.
-- **Incidentes:** giros equivocados, recálculos, uso de "Detener", si entendió "Estoy en la entrada", si usó el plano 2D o la vista 3D.
+- **Incidentes:** giros equivocados, recálculos, uso de "Detener", si la guía interior empezó sola en la entrada (o si tuvo que usar "Estoy en la entrada"), si usó el plano 2D o la vista 3D.
 
 ### 3.5 Tarea 5: lugar sin código
 Desde donde terminó la tarea anterior (o regresando al punto de partida, según lo definan), decir:

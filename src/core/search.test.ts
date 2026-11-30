@@ -34,6 +34,12 @@ describe('search', () => {
     expect(out.explanation).toMatchObject({ siglas: 'IA', floor: 2 });
   });
 
+  it('las siglas solas no repiten el edificio en una explicación', () => {
+    const out = search('CN', campus());
+    expect(out.explanation).toBeNull();
+    expect(label(out.results[0])).toBe('Ciencias A-4');
+  });
+
   it('busca por nombre sin acentos', () => {
     expect(label(search('ingenierias', campus()).results[0])).toBe('Ingenierías-2');
     expect(label(search('biblio', campus()).results[0])).toBe('Biblioteca');

@@ -85,6 +85,24 @@
   pointer-events: auto;
 }
 
+.toastWithAction {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.toastAction {
+  flex: none;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  font-weight: 700;
+  color: #0b0b0b;
+  background: #fff;
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+
 /* Aviso discreto: la app sigue funcionando sin conexión. */
 .offline {
   justify-self: start;

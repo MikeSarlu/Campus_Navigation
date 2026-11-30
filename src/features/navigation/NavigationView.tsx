@@ -130,7 +130,7 @@ function ActiveNavigation({ controls }: { controls: ReactNode }) {
           <div className={styles.stepper}>
             <button type="button" className={styles.secondary} onClick={prev} disabled={stepIndex === 0}>{t('nav.prev')}</button>
             <span>{t('nav.step', { n: stepIndex + 1, total: steps.length })}</span>
-            <button type="button" className={styles.secondary} onClick={next} disabled={stepIndex === last}>{t('nav.next')}</button>
+            <button type="button" className={styles.secondary} onClick={next} disabled={stepIndex === last && !hasIndoor}>{t('nav.next')}</button>
           </div>
         )}
       </section>
