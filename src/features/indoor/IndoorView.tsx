@@ -43,7 +43,8 @@ export function IndoorView() {
           </div>
         </div>
         <div className={styles.stepper}>
-          <button type="button" className={styles.secondary} onClick={() => indoorGo(-1)} disabled={indoorIndex === 0}>{t('nav.prev')}</button>
+          {/* En el primer paso, "Anterior" regresa al mapa exterior (por si la guía interior empezó antes de tiempo). */}
+          <button type="button" className={styles.secondary} onClick={() => indoorGo(-1)}>{t('nav.prev')}</button>
           <span>{t('nav.step', { n: indoorIndex + 1, total: indoor.steps.length })}</span>
           <button type="button" className={styles.secondary} onClick={() => indoorGo(1)} disabled={last}>{t('nav.next')}</button>
         </div>

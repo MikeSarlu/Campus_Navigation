@@ -81,7 +81,10 @@ export function search(query: string, data: CampusData): SearchOutcome {
   }
 
   scored.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label, 'es', { numeric: true }));
-  return { results: scored.slice(0, MAX_RESULTS).map((s) => s.r), explanation: explainQuery(query, data.places) };
+  // La explicación solo aparece con un código de salón (CN-220: edificio y piso). Con las siglas
+  // solas ("CN") el edificio ya es el primer resultado y en las pruebas se leía como repetido.
+  const explanation = explainQuery(query, data.places);
+  return { results: scored.slice(0, MAX_RESULTS).map((s) => s.r), explanation: explanation?.floor !== undefined ? explanation : null };
 }
 
 /** Lugares de una categoría: por distancia si se conoce la ubicación del usuario, si no por nombre. */

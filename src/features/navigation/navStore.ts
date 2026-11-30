@@ -3,6 +3,7 @@ import { locateMe } from '../../app/sensors';
 import { useApp } from '../../app/store';
 import { isNearCampus } from '../map/campusArea';
 import type { LngLat } from '../../core/data/types';
+import { haversineM } from '../../core/geo';
 import { buildIndoorLeg, type IndoorLeg } from '../../core/routing/indoor';
 import { buildSteps, currentStepIndex, type Step } from '../../core/routing/instructions';
 import { projectOnLine } from '../../core/routing/planar';
@@ -18,6 +19,8 @@ const TRUSTED_ACCURACY_M = 25;
 const OFF_ROUTE_READINGS = 3;
 /** A esta distancia del final se ofrece "Llegué" de forma destacada. */
 export const NEAR_END_M = 25;
+/** A esta distancia de la entrada (con GPS confiable) la guía pasa sola al interior del edificio. */
+const AUTO_INDOOR_M = 15;
 /** Si el punto de partida está más lejos que esto de cualquier camino, se avisa. */
 const OFF_CAMPUS_M = 150;
 
@@ -42,6 +45,8 @@ interface NavState {
   /** Piso que muestra el plano (sigue al paso, pero el usuario puede ver otros). */
   viewLevel: number | null;
   show3D: boolean;
+  /** El usuario volvió al exterior desde la guía interior: no se vuelve a entrar sola en esta ruta. */
+  autoIndoorOff: boolean;
 
   begin: () => void;
   startFrom: (pos: LngLat, mode: 'gps' | 'manual') => void;
@@ -61,7 +66,10 @@ interface NavState {
 const initial = {
   phase: 'idle' as NavPhase, mode: 'gps' as const, route: null, steps: [], stepIndex: 0, alongM: 0, offRouteReadings: 0,
   pickingOnMap: false, waitingForGps: false, indoor: null, indoorIndex: 0, viewLevel: null, show3D: false,
+  autoIndoorOff: false,
 };
+
+const hasIndoor = (route: Route) => route.indoorFrom < route.nodes.length;
 
 export const useNav = create<NavState>((set, get) => ({
   ...initial,
@@ -117,12 +125,24 @@ export const useNav = create<NavState>((set, get) => ({
       return;
     }
     set({ alongM, offRouteReadings: 0, stepIndex: currentStepIndex(s.steps, alongM) });
+    // En la entrada del edificio la guía interior empieza sola (antes había que tocar "Estoy en la entrada").
+    const entrance = s.route.outdoorCoords.at(-1);
+    if (hasIndoor(s.route) && !s.autoIndoorOff && entrance && fix.accuracyM <= TRUSTED_ACCURACY_M
+      && haversineM(fix.pos, entrance) <= AUTO_INDOOR_M) {
+      get().enterIndoor();
+    }
   },
 
-  next: () => set((s) => {
+  next: () => {
+    const s = get();
+    // Sin GPS: pasar del último paso exterior ("Entra a …") abre directamente la guía interior.
+    if (s.route && hasIndoor(s.route) && s.stepIndex >= s.steps.length - 2) {
+      get().enterIndoor();
+      return;
+    }
     const stepIndex = Math.min(s.steps.length - 1, s.stepIndex + 1);
-    return { stepIndex, alongM: s.steps[stepIndex].alongM };
-  }),
+    set({ stepIndex, alongM: s.steps[stepIndex].alongM });
+  },
   prev: () => set((s) => {
     const stepIndex = Math.max(0, s.stepIndex - 1);
     return { stepIndex, alongM: s.steps[stepIndex].alongM };
@@ -143,6 +163,10 @@ export const useNav = create<NavState>((set, get) => ({
   },
   indoorGo: (delta) => set((s) => {
     if (!s.indoor) return {};
+    // "Anterior" en el primer paso interior regresa al mapa exterior, por si la guía entró antes de tiempo.
+    if (delta === -1 && s.indoorIndex === 0) {
+      return { phase: 'active', indoor: null, show3D: false, autoIndoorOff: true };
+    }
     const indoorIndex = Math.max(0, Math.min(s.indoor.steps.length - 1, s.indoorIndex + delta));
     const step = s.indoor.steps[indoorIndex];
     // En una escalera se muestra el piso de salida, para ubicarla; el siguiente paso ya está en el nuevo piso.
